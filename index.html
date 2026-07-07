@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USDT Secure Payment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100 flex justify-center min-h-screen">
+
+    <!-- Payment Flow Container -->
+    <div class="bg-white w-full max-w-[420px] min-h-screen relative flex flex-col shadow-xl overflow-x-hidden">
+        
+        <!-- ==================== PAGE 1: AMOUNT INPUT & KEYPAD ==================== -->
+        <div id="pay-step-amount" class="flex-1 p-4 flex flex-col justify-between">
+            <div>
+                <div class="py-4 text-center">
+                    <h2 class="text-xl font-bold text-gray-900">Enter Payment Amount</h2>
+                    <p class="text-xs text-gray-500 mt-1">Specify the amount of USDT to transfer</p>
+                </div>
+
+                <!-- Input Display Gap -->
+                <div class="bg-gray-50 rounded-[24px] p-6 border border-gray-100 flex flex-col items-center justify-center mt-4 min-h-[110px]">
+                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Total to Pay</span>
+                    <div class="text-[42px] font-bold text-gray-900 tracking-tight select-none">
+                        <span id="display-amount">0</span> <span class="text-gray-400 text-2xl font-semibold ml-0.5">USDT</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Numerical Keypad -->
+            <div class="mt-auto pb-4">
+                <div class="grid grid-cols-3 gap-3 mb-6">
+                    <button onclick="appendNum('1')" class="py-4 bg-gray-50 active:bg-gray-200 text-xl font-semibold text-gray-800 rounded-xl transition-colors">1</button>
+                    <button onclick="appendNum('2')" class="py-4 bg-gray-50 active:bg-gray-200 text-xl font-semibold text-gray-800 rounded-xl transition-colors">2</button>
+                    <button onclick="appendNum('3')" class="py-4 bg-gray-50 active:bg-gray-200 text-xl font-semibold text-gray-800 rounded-xl transition-colors">3</button>
+                    
+                    <button onclick="appendNum('4')" class="py-4 bg-gray-50 active:bg-gray-200 text-xl font-semibold text-gray-800 rounded-xl transition-colors">4</button>
+                    <button onclick="appendNum('5')" class="py-4 bg-gray-50 active:bg-gray-200 text-xl font-semibold text-gray-800 rounded-xl transition-colors">5</button>
+                    <button onclick="appendNum('6')" class="py-4 bg-gray-50 active:bg-gray-200 text-xl font-semibold text-gray-800 rounded-xl transition-colors">6</button>
+                    
+                    <button onclick="appendNum('7')" class="py-4 bg-gray-50 active:bg-gray-200 text-xl font-semibold text-gray-800 rounded-xl transition-colors">7</button>
+                    <button onclick="appendNum('8')" class="py-4 bg-gray-50 active:bg-gray-200 text-xl font-semibold text-gray-800 rounded-xl transition-colors">8</button>
+                    <button onclick="appendNum('9')" class="py-4 bg-gray-50 active:bg-gray-200 text-xl font-semibold text-gray-800 rounded-xl transition-colors">9</button>
+                    
+                    <button onclick="appendNum('.')" class="py-4 bg-gray-50 active:bg-gray-200 text-xl font-semibold text-gray-800 rounded-xl transition-colors">.</button>
+                    <button onclick="appendNum('0')" class="py-4 bg-gray-50 active:bg-gray-200 text-xl font-semibold text-gray-800 rounded-xl transition-colors">0</button>
+                    <button onclick="clearLast()" class="py-4 bg-gray-50 active:bg-gray-200 text-gray-600 rounded-xl transition-colors flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75 14.25 12m0 0 2.25 2.25M14.25 12l2.25-2.25M14.25 12 12 14.25m-2.58 4.92-6.374-6.375a1.125 1.125 0 0 1 0-1.59L9.42 4.83c.21-.211.497-.33.796-.33H19.5a2.25 2.25 0 0 1 2.25 2.25v10.5a2.25 2.25 0 0 1-2.25 2.25h-9.284c-.299 0-.585-.119-.795-.33Z" /></svg>
+                    </button>
+                </div>
+
+                <button onclick="goToNetworks()" class="w-full bg-[#1C1C1E] active:bg-gray-800 text-white font-bold py-4 rounded-[20px] transition-all shadow-md">
+                    Next
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== PAGE 2: USDT OPTIONS & ADDRESS GENERATION ==================== -->
+        <div id="pay-step-networks" class="hidden flex-1 p-4 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center gap-3 py-4 mb-2">
+                    <button onclick="navigateTo('pay-step-amount')" class="p-2 -ml-2 text-gray-600 hover:text-gray-900">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+                    </button>
+                    <h2 class="text-xl font-bold text-gray-900">Select USDT Network</h2>
+                </div>
+
+                <div class="flex flex-col gap-4">
+                    <!-- Network Option 1 -->
+                    <div class="bg-gray-50 border border-gray-100 rounded-[20px] p-4 transition-all">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-bold text-gray-900 block text-[15px]">USDT (TRC-20)</span>
+                                <span class="text-xs text-gray-400">Tron Ecosystem Network</span>
+                            </div>
+                            <button onclick="revealAddress(this)" class="bg-[#1C1C1E] active:bg-gray-800 text-white text-xs font-bold px-4 py-2.5 rounded-full transition-colors shrink-0">
+                                Generate Address
+                            </button>
+                        </div>
+                        <div class="address-container hidden mt-3 pt-3 border-t border-gray-200/60"></div>
+                    </div>
+
+                    <!-- Network Option 2 -->
+                    <div class="bg-gray-50 border border-gray-100 rounded-[20px] p-4 transition-all">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-bold text-gray-900 block text-[15px]">USDT (ERC-20)</span>
+                                <span class="text-xs text-gray-400">Ethereum Network</span>
+                            </div>
+                            <button onclick="revealAddress(this)" class="bg-[#1C1C1E] active:bg-gray-800 text-white text-xs font-bold px-4 py-2.5 rounded-full transition-colors shrink-0">
+                                Generate Address
+                            </button>
+                        </div>
+                        <div class="address-container hidden mt-3 pt-3 border-t border-gray-200/60"></div>
+                    </div>
+
+                    <!-- Network Option 3 -->
+                    <div class="bg-gray-50 border border-gray-100 rounded-[20px] p-4 transition-all">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-bold text-gray-900 block text-[15px]">USDT (Polygon)</span>
+                                <span class="text-xs text-gray-400">Layer 2 Scaling Network</span>
+                            </div>
+                            <button onclick="revealAddress(this)" class="bg-[#1C1C1E] active:bg-gray-800 text-white text-xs font-bold px-4 py-2.5 rounded-full transition-colors shrink-0">
+                                Generate Address
+                            </button>
+                        </div>
+                        <div class="address-container hidden mt-3 pt-3 border-t border-gray-200/60"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="navigateTo('pay-step-instructions')" id="network-next-btn" class="w-full bg-[#1C1C1E] opacity-50 cursor-not-allowed text-white font-bold py-4 rounded-[20px] transition-all shadow-md mt-6" disabled>
+                Next
+            </button>
+        </div>
+
+        <!-- ==================== PAGE 3: DETAILED INSTRUCTIONS ==================== -->
+        <div id="pay-step-instructions" class="hidden flex-1 p-4 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center gap-3 py-4 mb-4">
+                    <button onclick="navigateTo('pay-step-networks')" class="p-2 -ml-2 text-gray-600 hover:text-gray-900">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+                    </button>
+                    <h2 class="text-xl font-bold text-gray-900">Payment Instructions</h2>
+                </div>
+
+                <!-- Step Lists -->
+                <div class="flex flex-col gap-5 pl-2">
+                    <!-- Point 1 -->
+                    <div class="flex gap-4 items-start">
+                        <div class="w-6 h-6 bg-gray-900 text-white font-bold text-xs rounded-full flex items-center justify-center shrink-0 mt-0.5">1</div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-[15px]">Copy the secure address</h4>
+                            <p class="text-xs text-gray-500 leading-normal mt-0.5">Utilize the built-in copy trigger to capture the unique payment hash directly to your dynamic clipboard. Double-check the starting and ending characters to avoid operational errors.</p>
+                        </div>
+                    </div>
+
+                    <!-- Point 2 -->
+                    <div class="flex gap-4 items-start">
+                        <div class="w-6 h-6 bg-gray-900 text-white font-bold text-xs rounded-full flex items-center justify-center shrink-0 mt-0.5">2</div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-[15px]">Send the amount to the address</h4>
+                            <p class="text-xs text-gray-500 leading-normal mt-0.5">Launch your external cryptocurrency application, choose the matching blockchain standard, and transfer the exact payload amount designated on step one.</p>
+                        </div>
+                    </div>
+
+                    <!-- Point 3 -->
+                    <div class="flex gap-4 items-start">
+                        <div class="w-6 h-6 bg-gray-900 text-white font-bold text-xs rounded-full flex items-center justify-center shrink-0 mt-0.5">3</div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-[15px]">Wait for your generated receipt</h4>
+                            <p class="text-xs text-gray-500 leading-normal mt-0.5">The decentralized network miners require several block cycles to process confirmation. Your digitally signed verification receipt will assemble on screen instantly once complete.</p>
+                        </div>
+                    </div>
+
+                    <!-- Point 4 -->
+                    <div class="flex gap-4 items-start">
+                        <div class="w-6 h-6 bg-gray-900 text-white font-bold text-xs rounded-full flex items-center justify-center shrink-0 mt-0.5">4</div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-[15px]">Continue your SEPA payment</h4>
+                            <p class="text-xs text-gray-500 leading-normal mt-0.5">Upon full ledger validation, the gateway updates your account environment permissions automatically, enabling you to step right into the final bank SEPA pipeline setup without friction.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="completeFlow()" class="w-full bg-[#0EAD69] active:bg-green-700 text-white font-bold py-4 rounded-[20px] transition-all shadow-md mt-6">
+                I Have Sent Payment
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ==================== LOGIC AND STATE CONTROLLER ==================== -->
+    <script>
+        let rawAmountString = '0';
+        const targetStaticAddress = "TUSAnuXF41utuBuX3fKPPAwA74a1E4stWD";
+
+        function navigateTo(targetId) {
+            const views = ['pay-step-amount', 'pay-step-networks', 'pay-step-instructions'];
+            views.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(targetId).classList.remove('hidden');
+        }
+
+        // Keypad Input System
+        function appendNum(char) {
+            if (rawAmountString === '0' && char !== '.') {
+                rawAmountString = char;
+            } else {
+                if (char === '.' && rawAmountString.includes('.')) return;
+                // Maximum standard token value threshold limit check
+                if (rawAmountString.replace('.', '').length >= 8) return;
+                rawAmountString += char;
+            }
+            updateAmountDisplay();
+        }
+
+        function clearLast() {
+            if (rawAmountString.length <= 1) {
+                rawAmountString = '0';
+            } else {
+                rawAmountString = rawAmountString.slice(0, -1);
+            }
+            updateAmountDisplay();
+        }
+
+        function updateAmountDisplay() {
+            document.getElementById('display-amount').innerText = rawAmountString;
+        }
+
+        function goToNetworks() {
+            if (parseFloat(rawAmountString) > 0) {
+                navigateTo('pay-step-networks');
+            }
+        }
+
+        // Address Display Generation Action
+        function revealAddress(buttonElement) {
+            // Find container element siblings context
+            const baseCard = buttonElement.closest('.bg-gray-50');
+            const targetContainer = baseCard.querySelector('.address-container');
+            
+            // Build address layout template inject natively
+            targetContainer.innerHTML = `
+                <div class="flex flex-col gap-1.5">
+                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Deposit Secure Address</span>
+                    <div class="flex items-center justify-between bg-white border border-gray-200 rounded-xl p-3 gap-2">
+                        <span class="text-[13px] font-mono text-gray-800 break-all select-all font-medium">${targetStaticAddress}</span>
+                        <button onclick="copyAddressText(this)" class="text-blue-600 hover:text-blue-800 font-bold text-xs shrink-0 px-2 py-1 bg-blue-50 rounded-md transition-all">
+                            Copy
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            targetContainer.classList.remove('hidden');
+            buttonElement.innerText = "Generated";
+            buttonElement.className = "bg-gray-200 text-gray-500 text-xs font-bold px-4 py-2.5 rounded-full cursor-not-allowed shrink-0";
+            buttonElement.disabled = true;
+
+            // Activate Next Button action context safely
+            const nextBtn = document.getElementById('network-next-btn');
+            nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            nextBtn.classList.add('active:bg-gray-800');
+            nextBtn.removeAttribute('disabled');
+        }
+
+        function copyAddressText(btn) {
+            navigator.clipboard.writeText(targetStaticAddress);
+            btn.innerText = "Copied";
+            btn.className = "text-green-600 font-bold text-xs shrink-0 px-2 py-1 bg-green-50 rounded-md transition-all";
+            setTimeout(() => {
+                btn.innerText = "Copy";
+                btn.className = "text-blue-600 hover:text-blue-800 font-bold text-xs shrink-0 px-2 py-1 bg-blue-50 rounded-md transition-all";
+            }, 2000);
+        }
+
+        function completeFlow() {
+            alert("Payment transmission state broadcasted successfully to network pool processing hubs.");
+            rawAmountString = '0';
+            updateAmountDisplay();
+            navigateTo('pay-step-amount');
+        }
+    </script>
+</body>
+</html>
